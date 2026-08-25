@@ -19,12 +19,11 @@ namespace TranscriptService.Worker
                     await ProcessAsync(consumed, stoppingToken);
                     await messageConsumer.AcknowledgeAsync(consumed.DeliveryTag, stoppingToken);
                 }
-                catch
+                catch (Exception ex)
                 {
                     await messageConsumer.RejectAsync(consumed.DeliveryTag, stoppingToken);
-                    logger.LogError("Failed to process message with delivery tag {DeliveryTag}", consumed.DeliveryTag);
+                    logger.LogError(ex, "Failed to process message with delivery tag {DeliveryTag}", consumed.DeliveryTag);
                 }
-                //await Task.Delay(3000, stoppingToken); // Simulate some delay
             };
             await messageConsumer.StartConsumingAsync(stoppingToken);
         }
@@ -46,7 +45,7 @@ namespace TranscriptService.Worker
                 RecordingId.Of(consumedMessage.Payload.RecordingId),
                 chunkId, audioData, cancellationToken);
 
-            var destinationPath = $"converts/{DateTime.UtcNow:yyyy-MM-dd}/{chunkId}.wav";
+            var destinationPath = $"converts/{DateTime.UtcNow:yyyy-MM-dd}/{chunkId.Value}.wav";
             var result = await audioObjectStorage.UploadChunkAsync(destinationPath, wavStream, cancellationToken);
 
             if (result)
