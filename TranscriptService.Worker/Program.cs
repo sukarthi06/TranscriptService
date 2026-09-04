@@ -6,6 +6,8 @@ using TranscriptService.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+builder.AddServiceDefaults();
+
 builder.Services.AddAppService(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 if (!builder.Environment.IsEnvironment("Local"))

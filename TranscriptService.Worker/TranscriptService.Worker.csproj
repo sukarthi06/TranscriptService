@@ -15,5 +15,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TranscriptService.Application\TranscriptService.Application.csproj" />
+    <ProjectReference Include="..\TranscriptService.ServiceDefaults\TranscriptService.ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>
