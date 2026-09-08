@@ -36,21 +36,18 @@ public sealed class AzureAudioObjectStorage(
         // it into memory upfront - required given source sizes.
         return await blobClient.OpenReadAsync(cancellationToken: ct);
     }
-    public async Task<Stream> ReadRangeStreamAsync(string path, long length, long size, CancellationToken ct)
+    public async Task<Stream> ReadRangeStreamAsync(string path, long offset, long length, CancellationToken ct)
     {
-        long start = Math.Max(0, length - size);
-        long len = length - start;
-
-        var options = new BlobDownloadOptions
-        {
-            Range = new HttpRange(offset: start, length: len)
-        };
-
         var blobClient = blobServiceClient
             .GetBlobContainerClient(_options.SourceContainer)
             .GetBlobClient(path);
 
-        BlobDownloadStreamingResult result = await blobClient.DownloadStreamingAsync(options);
+        var options = new BlobDownloadOptions
+        {
+            Range = new HttpRange(offset, length)
+        };
+
+        BlobDownloadStreamingResult result = await blobClient.DownloadStreamingAsync(options, ct);
         return result.Content;
     }
 

@@ -12,6 +12,10 @@ public interface IAudioObjectStorage
     /// </summary>
     Task<Stream> OpenReadStreamAsync(string path, CancellationToken ct);
 
-    Task<Stream> ReadRangeStreamAsync(string path, long length, long size, CancellationToken ct);
+    /// <summary>
+    /// Opens a stream over the byte range [offset, offset + length) of the object at <paramref name="path"/>.
+    /// The caller passes an absolute start offset and a byte count; no tail math is done here.
+    /// </summary>
+    Task<Stream> ReadRangeStreamAsync(string path, long offset, long length, CancellationToken ct);
     Task<bool> UploadChunkAsync(string path, Stream content, CancellationToken ct);
 }

@@ -88,10 +88,25 @@ public class ChunkProcessor(
             }
 
             // --- Read overlap (last OverlapSizeBytes of the previous chunk) ---
+            long overlapStorageLength = await storage.GetLengthAsync(overlapPath, ct);
+
+            if (overlapStorageLength == 0)
+            {
+                // Catalog lists a prior chunk but its blob is missing or empty.
+                // Proceed without overlap instead of dropping the message.
+                logger.LogWarning(
+                    "Predecessor blob {OverlapPath} for ChunkId {ChunkId} is missing or empty " +
+                    "though the catalog lists a prior chunk; proceeding without overlap.",
+                    overlapPath, chunkId);
+
+                var owner = new PooledArrayMemoryOwner(storageBytes, storageBytesRead);
+                storageBytes = null!; // ownership transferred; keep finally from returning it
+                return owner;
+            }
+
             bufferOverlap = ArrayPool<byte>.Shared.Rent(OverlapSizeBytes);
             int overlapBytesRead;
 
-            long overlapStorageLength = await storage.GetLengthAsync(overlapPath, ct);
             long rangeOffset = Math.Max(0, overlapStorageLength - OverlapSizeBytes);
             long rangeLength = overlapStorageLength - rangeOffset;
 
