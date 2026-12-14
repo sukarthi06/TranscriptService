@@ -49,15 +49,24 @@ public static class DependencyInjection
 
         #region "Grpc"
 
+        services.AddOptions<GrpcAuthOptions>()
+            .Bind(configuration.GetSection(GrpcAuthOptions.SectionName))
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Secret),
+                "GrpcAuth:Secret is missing (Key Vault secret GrpcAuth--Secret).")
+            .ValidateOnStart();
+        services.AddTransient<GrpcSecretClientInterceptor>();
+
         services.AddGrpcClient<RecordingChunkService.RecordingChunkServiceClient>(o =>
         {
             o.Address = new Uri(configuration["RecordingGrpcService:Address"]!);
-        });
+        })
+        .AddInterceptor<GrpcSecretClientInterceptor>();
 
         services.AddGrpcClient<RecordingService.RecordingServiceClient>(o =>
         {
             o.Address = new Uri(configuration["RecordingGrpcService:Address"]!);
-        });
+        })
+        .AddInterceptor<GrpcSecretClientInterceptor>();
 
         services.AddSingleton<RecordingChunkMapper>();
         services.AddSingleton<RecordingMapper>();

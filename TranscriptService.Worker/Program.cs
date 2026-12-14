@@ -3,10 +3,12 @@ using Serilog.Sinks.OpenTelemetry;
 using TranscriptService.Application;
 using TranscriptService.Infrastructure;
 using TranscriptService.Worker;
+using TranscriptService.Worker.Security;
 
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.AddServiceDefaults();
+builder.AddGrpcSecretFromKeyVault();
 
 builder.Services.AddAppService(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
